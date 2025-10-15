@@ -1,0 +1,175 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+
+<head> 
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ToDocente</title>
+   <link rel="icon" href="{% static 'tareas/img/fav.png' %}">
+   <link rel="stylesheet" href="{% static 'tareas/style.css' %}">
+
+...
+
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+        integrity="sha512-..." crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <meta property="og:title" content="Todocente - Tu app para organizar tareas docentes">
+    <meta property="og:description" content="Planificá, organizá y registrá tus tareas en un solo lugar.">
+    <meta property="og:image" content="https://mirendarodrigo.github.io/todocente/img/portada.png">
+    <meta property="og:url" content="https://mirendarodrigo.github.io/todocente/">
+    <meta property="og:type" content="website">
+
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="ToDocente">
+    <meta name="twitter:description" content="Organizá tus tareas como docente de forma simple.">
+    <meta name="twitter:image" content="https://mirendarodrigo.github.io/todocente/img/portada.png">
+
+    <!-- Firebase y login -->
+   
+
+<body>
+    <div class="global">
+        <div class="headerBkg">
+            <header class="title">
+                <img src="{% static 'tareas/img/ToDocente Banner.png' %}" alt="Banner">
+            </header>
+            <div class="authBox" id="authBox"></div>
+
+            <div class="firstPage">
+                <button type="button" id="botonPrincipal">Agregar tarea</button>
+                <div class="columns" id="taskColumns">
+
+                    <div class="toDo">
+                        <div class="tskContent">
+                            <header class="encabezadoCol todoCol">
+                                <h2>Por hacer...</h2><i><img src="{% static 'tareas/img/Iconos/todo.png' %}" alt="To Do Icon"></i>
+                            </header>
+                            <ul id="firstColumn"></ul>
+                        </div>
+                    </div>
+
+                    <div class="doing">
+                        <header class="encabezadoCol doingCol">
+                            <h2>Haciendo...</h2><i><img src="{% static 'tareas/img/Iconos/doing.png' %}" alt="Doing Icon"></i>
+                        </header>
+                        <ul id="secondColumn"></ul>
+                    </div>
+
+                    <div class="done">
+                        <header class="encabezadoCol doneCol">
+                            <h2>Terminado!!!</h2><i><img src="{% static 'tareas/img/Iconos/done.png' %}" alt="Done Icon"></i>
+                        </header>
+                        <ul id="thirdColumn"></ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL -->
+    <div class="modalContent hidden" id="modal">
+        <div class="modalForm">
+            <form>
+                <div class="contentCat">
+                    <select required class="cat" name="categoria" id="categorias">
+                        <option value="" disabled selected>Categoria</option>
+                        <option value="correccion">Corregir</option>
+                        <option value="planificacion">Planificar</option>
+                        <option value="reunion">Reunión</option>
+                        <option value="documentacion">Documentación</option>
+                        <option value="otro">Otro...</option>
+                    </select>
+                </div>
+
+                <div class="contentSub">
+                    <select required class="cat" name="subcat" id="subCat">
+                        <option value="" disabled selected>Subcategoria</option>
+                    </select>
+                    <input type="text" class="cat" name="subCat" placeholder="Detalle" id="otro" style="display: none;">
+                </div>
+
+                <input class="cat" type="text" name="institucion" id="institucion" placeholder="Institución">
+                <input class="cat" type="text" name="curso" id="curso" placeholder="Curso">
+                <input class="cat" type="text" name="comentario" id="comentario" placeholder="Comentario">
+
+                <div class="buttons">
+                    <button type="button" class="cancel" id="cancel">Cancelar</button>
+                    <button type="button" class="add" id="add">Agregar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- DASHBOARD DOCENTE -->
+    <section class="dashboard">
+        <h2>📊 Estadísticas docentes</h2>
+
+        <div class="cards">
+            <div class="card">
+                <h3>Total de tareas</h3>
+                <p>{{ total_tareas }}</p>
+            </div>
+        </div>
+
+        <div class="charts">
+            <div class="chart-container">
+                <h4>Tareas por estado</h4>
+                <canvas id="graficoEstado"></canvas>
+            </div>
+
+            <div class="chart-container">
+                <h4>Tareas por categoría</h4>
+                <canvas id="graficoCategoria"></canvas>
+            </div>
+        </div>
+    </section>
+
+    <script src="{% static 'tareas/script.js' %}"></script>
+
+    <!-- Script de gráficos dinámicos -->
+   <script>
+    const dataEstados = JSON.parse('{{ por_estado|safe|escapejs }}');
+    const dataCategorias = JSON.parse('{{ por_categoria|safe|escapejs }}');
+
+    const labelsEstados = dataEstados.map(e => e.estado);
+    const valoresEstados = dataEstados.map(e => e.total);
+
+    const labelsCategorias = dataCategorias.map(e => e.categoria);
+    const valoresCategorias = dataCategorias.map(e => e.total);
+
+    // Gráfico por estado
+    new Chart(document.getElementById('graficoEstado'), {
+        type: 'doughnut',
+        data: {
+            labels: labelsEstados,
+            datasets: [{
+                data: valoresEstados,
+                backgroundColor: ['#f87171', '#60a5fa', '#34d399']
+            }]
+        }
+    });
+
+    // Gráfico por categoría
+    new Chart(document.getElementById('graficoCategoria'), {
+        type: 'bar',
+        data: {
+            labels: labelsCategorias,
+            datasets: [{
+                data: valoresCategorias,
+                backgroundColor: '#60a5fa'
+            }]
+        },
+        options: {
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true } }
+        }
+    });
+</script>
+
+   
+</body>
+
+</html>
